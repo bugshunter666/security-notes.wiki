@@ -36,6 +36,10 @@ What was built, what was measured, and what was learned. One entry per working s
 
 **mutation-proof now proves its own numbers in CI.** The repo published ten scores and had no workflow, which is the one gap that mattered: a number nobody can reproduce is a claim. Two jobs now close it. `results` runs three tests on Python 3.9, 3.10 and 3.12 that check every `results-*.json` is internally consistent and that the score in the file is the score its own counts give. `reproduce` clones csvref, runs the mutation tester against it, and fails unless the measured mutants, kills and score equal the recorded ones. csvref re-measured at 7/7 in CI, the same as the record.
 
+**The harness library now scores 100% under mutation testing, and the fork path is what changed it.** It sat at 77.8% with two survivors, both on `_selectFork`, because nothing tested the switch that decides whether a suite forks or skips. `test/ForkSelect.t.sol` tests it directly: with an RPC configured it must return true and fork, with `FORK_BLOCK` set it must pin that exact block, and with no RPC it must return false. The chain is a local anvil, started by a new `fork-switch` workflow, so the test does not need anyone's RPC key. All nine mutants of the library now die.
+
+**The bug this found in my own test.** The first version set `RPC_URL` with `vm.setEnv`, which changes the process environment and outlives the test, so `InvariantFork` picked it up and failed trying to reach a chain that was not there. CI caught it; the local run had not. The fix asks the chain whether it is up before touching the environment, so the offline suite never sets the variable at all. Three workflows are green: `test`, `proofs` and `fork-switch`.
+
 ## How this log is kept
 
 Entries are added when something ships or a number changes. A claim that cannot be reproduced from the repository it names does not go in.
