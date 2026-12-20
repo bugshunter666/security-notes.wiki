@@ -16,6 +16,10 @@ What was built, what was measured, and what was learned. One entry per working s
 
 **Mutation scores, all measured today.** csvref, storagediff, selclash, schedaudit 100%; unseen 91%; claimaudit 89%; gitwhy 83%; selcheck 82%; sigcheck 81%; abidiff 80%. Two scores were raised by writing the tests the survivors named, not by changing the tools.
 
+**Published: deploymatch, which answers whether the deployed code is this build.** A block explorer's green check means someone uploaded source that compiles to something similar. It does not mean the code at the address came from this commit with these settings. `deploymatch` compares the runtime bytecode the chain returns against the runtime bytecode the build produces, byte for byte, with `--strict-metadata` when the CBOR suffix has to match too. Exit `0` match, `1` differ, `2` could not run.
+
+**The end-to-end check runs on a real chain in CI.** The workflow installs the tool, starts anvil, deploys a contract with `forge create`, matches it, then changes one constructor constant, redeploys, and requires the tool to report the difference at the exact byte offset. That step uses Foundry rather than a stub, because a stub would agree with the tool about the wrong thing. Twenty-three unit tests plus the anvil job, green on Python 3.9, 3.10 and 3.12.
+
 ## How this log is kept
 
 Entries are added when something ships or a number changes. A claim that cannot be reproduced from the repository it names does not go in.
