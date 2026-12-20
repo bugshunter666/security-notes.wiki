@@ -1,0 +1,21 @@
+# Development log
+
+What was built, what was measured, and what was learned. One entry per working session, newest first. Every number here was produced by running the thing it describes.
+
+## 20 December 2026
+
+**Published: solmut, a mutation tester for Solidity.** It flips comparisons, `&&`/`||`, `+`/`-` and `true`/`false` in Solidity source, runs `forge build` and `forge test` for each change, and reports the ones the tests never noticed. A change that does not compile is counted separately and kept out of the score, so the number cannot be inflated by mutants that were never real.
+
+**What it found in our own code.** Running it on `evm-invariant-harness`: the mocks scored 93.1%, because the fuzz tests drive them. The harness library itself scored **11.1%** — eight of its nine mutation sites survived, because nothing called the library directly. That library is the part a reader copies into their own project. Writing `test/HarnessLibrary.t.sol`, sixteen tests against the actors, the ghost ledger, the amount bound and the four assertion helpers, took the same run to **77.8%**. The two survivors left are the fork path, which needs a real RPC.
+
+**Proofs in CI.** `test/symbolic/HarnessBounded.t.sol` proves two properties of the handler arithmetic for every input under Halmos: the bounded amount is zero only when nothing is available, and otherwise sits inside `[1, available]`. Two proofs, 0.48s, and they now run on every push in `.github/workflows/proofs.yml`. The vault round-trip claim still times out in the solver even at 16 bits; that is written down in the README as a negative result rather than deleted.
+
+**Published: a review of Permit2.** Ten documented guarantees tested against the deployed bytecode, ten held, six observations, no vulnerabilities. Before publishing, every number was re-checked: 9,152 bytes of runtime code at the address, `DOMAIN_SEPARATOR()` recomputed off chain and matched on chain, all six EIP-712 typehashes recomputed independently, Sourcify match dates confirmed.
+
+**Disclosure: ARL.** Two reputation-record issues in `ARLVerifiedEvaluator` at `42e4a56`, both reproduced as Foundry tests. The team ruled the first intended behaviour and accepted the second as a fair point for their next revision. Written up in `security-notes` with their reasoning quoted.
+
+**Mutation scores, all measured today.** csvref, storagediff, selclash, schedaudit 100%; unseen 91%; claimaudit 89%; gitwhy 83%; selcheck 82%; sigcheck 81%; abidiff 80%. Two scores were raised by writing the tests the survivors named, not by changing the tools.
+
+## How this log is kept
+
+Entries are added when something ships or a number changes. A claim that cannot be reproduced from the repository it names does not go in.
