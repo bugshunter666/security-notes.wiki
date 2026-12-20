@@ -22,6 +22,12 @@ What was built, what was measured, and what was learned. One entry per working s
 
 **The end-to-end check runs on a real chain in CI.** The workflow installs the tool, starts anvil, deploys a contract with `forge create`, matches it, then changes one constructor constant, redeploys, and requires the tool to report the difference at the exact byte offset. That step uses Foundry rather than a stub, because a stub would agree with the tool about the wrong thing. Twenty-three unit tests plus the anvil job, green on Python 3.9, 3.10 and 3.12.
 
+**Published: accessmap, who actually holds power at an address.** Reviews begin with a sentence from a document: the owner is the timelock, only the treasury holds `MINTER_ROLE`. `accessmap` reads the chain side of that sentence: `owner()`, `pendingOwner()`, `admin()`, the EIP-1967 admin slot, and every role it can find in the grant and revoke logs, each holder checked with `hasRole` so a revoked one does not survive. Given a JSON file of what the documentation claims, it becomes a test: exit `0` agree, `1` disagree, `2` could not run.
+
+**What the real run showed.** On anvil: the minter role granted to two accounts, revoked from the second. The revoked account was granted in the logs and is absent from the output, because the tool asked the contract instead of reading history. A document claiming a different owner and a second minter produced two named differences and exit `1`. 38 unit tests with no network, and the anvil job runs in CI on top of Python 3.9, 3.10 and 3.12.
+
+**One thing to know about the GitHub web editor.** Committing a workflow file through the browser put it at a nested path three directories deep, because the file name field is relative to the breadcrumb. It was deleted and recreated at the right path in the same session; the fix is to open the new-file page inside the target folder and type only the file name.
+
 ## How this log is kept
 
 Entries are added when something ships or a number changes. A claim that cannot be reproduced from the repository it names does not go in.
