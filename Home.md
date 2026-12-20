@@ -1,5 +1,7 @@
 # Development log
 
+Current state of the whole account, for whoever picks this up next: **[Handoff, 20 December 2026](Handoff-2026-12-20)**.
+
 What was built, what was measured, and what was learned. One entry per working session, newest first. Every number here was produced by running the thing it describes.
 
 ## 20 December 2026
