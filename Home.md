@@ -28,6 +28,12 @@ What was built, what was measured, and what was learned. One entry per working s
 
 **One thing to know about the GitHub web editor.** Committing a workflow file through the browser put it at a nested path three directories deep, because the file name field is relative to the breadcrumb. It was deleted and recreated at the right path in the same session; the fix is to open the new-file page inside the target folder and type only the file name.
 
+**Published: upgradediff, what an upgrade actually changes.** The usual review of an upgrade is a diff of two Solidity files, which shows what the source changed, not what a caller finds at the proxy afterwards. `upgradediff` reads both implementations off the chain, takes the four byte constants each dispatcher compares a call against, and reports the function surface that disappears, plus which implementation the proxy really points at. Exit `0` safe to run, `1` not safe, `2` could not compare.
+
+**What the real run showed.** On anvil, `VaultV2` removes `withdraw(uint256)` and adds `sweep(address)`, and the proxy still points at `VaultV1`. The tool reported two independent reasons at once: `0x2e1a7d4d` callers will revert, and the upgrade has not landed. Allowing the removal on purpose left the proxy as the only blocker, and after `upgradeTo(V2)` it exited `0` and said the upgrade is in place. The selectors came from the deployed code, not from a list anyone typed.
+
+**Two things it does not do, written in the README.** It does not compare storage layout, and it does not check whether an implementation is already initialised; those are `storagediff` and `proxycheck` questions. A function reached only through a fallback or a diamond facet will not appear, and the tool says when it found no selectors at all rather than reporting a clean diff. 27 unit tests, and the anvil job runs in CI with the three Python versions.
+
 ## How this log is kept
 
 Entries are added when something ships or a number changes. A claim that cannot be reproduced from the repository it names does not go in.
