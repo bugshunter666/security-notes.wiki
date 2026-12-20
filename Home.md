@@ -34,6 +34,8 @@ What was built, what was measured, and what was learned. One entry per working s
 
 **Two things it does not do, written in the README.** It does not compare storage layout, and it does not check whether an implementation is already initialised; those are `storagediff` and `proxycheck` questions. A function reached only through a fallback or a diamond facet will not appear, and the tool says when it found no selectors at all rather than reporting a clean diff. 27 unit tests, and the anvil job runs in CI with the three Python versions.
 
+**mutation-proof now proves its own numbers in CI.** The repo published ten scores and had no workflow, which is the one gap that mattered: a number nobody can reproduce is a claim. Two jobs now close it. `results` runs three tests on Python 3.9, 3.10 and 3.12 that check every `results-*.json` is internally consistent and that the score in the file is the score its own counts give. `reproduce` clones csvref, runs the mutation tester against it, and fails unless the measured mutants, kills and score equal the recorded ones. csvref re-measured at 7/7 in CI, the same as the record.
+
 ## How this log is kept
 
 Entries are added when something ships or a number changes. A claim that cannot be reproduced from the repository it names does not go in.
